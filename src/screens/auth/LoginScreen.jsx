@@ -1,15 +1,7 @@
 import { colors, sharedStyles, spacing } from "../../styles/theme";
 import { useState } from "react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import {
-    View,
-    TextInput,
-    Button,
-    Text,
-    ScrollView,
-    KeyboardAvoidingView,
-    Platform,
-} from "react-native";
+import { View, TextInput, Button, Text, ScrollView, KeyboardAvoidingView, Platform, } from "react-native";
 import { useForm, Controller } from "react-hook-form";
 import { useNavigation } from "@react-navigation/native";
 import { loginUser } from "../../services/authService";
@@ -17,6 +9,7 @@ import { loginUser } from "../../services/authService";
 export default function LoginScreen() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
+
     const {
         control,
         handleSubmit,
@@ -27,6 +20,7 @@ export default function LoginScreen() {
             password: "",
         },
     });
+
     const onSubmit = async (data) => {
         try {
             setLoading(true);
@@ -38,7 +32,9 @@ export default function LoginScreen() {
             setLoading(false);
         }
     };
+
     const navigation = useNavigation();
+
     return (
         <KeyboardAvoidingView
             style={{ flex: 1 }}

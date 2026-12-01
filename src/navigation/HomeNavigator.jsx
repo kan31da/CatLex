@@ -1,20 +1,17 @@
-import { Text, View } from "react-native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-const Stack = createNativeStackNavigator();
+import CatListScreen from "../screens/cats/CatListScreen";
 
-function HomeScreen() {
-    return (
-        <View>
-            <Text>HomeNavigator</Text>
-        </View>
-    );
-}
+const Stack = createNativeStackNavigator();
 
 export default function HomeNavigator() {
     return (
         <Stack.Navigator>
-            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen
+                name="CatList"
+                component={CatListScreen}
+                options={{ title: "Cat Breeds" }}
+            />
         </Stack.Navigator>
     );
 }

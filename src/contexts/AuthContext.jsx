@@ -8,6 +8,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+
     useEffect(() => {
         return onAuthStateChanged(auth, (firebaseUser) => {
             setUser(
@@ -21,9 +22,11 @@ export function AuthProvider({ children }) {
             setLoading(false);
         });
     }, []);
+
     const signOut = async () => {
         await logoutUser();
     };
+
     return (
         <AuthContext.Provider
             value={{
@@ -36,6 +39,7 @@ export function AuthProvider({ children }) {
         </AuthContext.Provider>
     );
 }
+
 export function useAuth() {
     const context = useContext(AuthContext);
     if (!context) {

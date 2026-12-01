@@ -6,7 +6,7 @@ import { registerUser } from "../../services/authService";
 
 export default function RegisterScreen() {
     const [firebaseError, setFirebaseError] = useState("");
-    
+
     const {
         control,
         handleSubmit,

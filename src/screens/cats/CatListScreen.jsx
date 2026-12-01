@@ -1,0 +1,97 @@
+import { useNavigation } from "@react-navigation/native";
+import { ActivityIndicator, FlatList, Text, View, TouchableOpacity, } from "react-native";
+import { useEffect, useState } from "react";
+
+import { getBreeds } from "../../api/catApi";
+
+function shuffle(array) {
+    let currentIndex = array.length;
+
+    while (currentIndex != 0) {
+
+        let randomIndex = Math.floor(Math.random() * currentIndex);
+        currentIndex--;
+
+        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+    }
+}
+
+export default function CatListScreen() {
+    const navigation = useNavigation();
+
+    const [cats, setCats] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+
+    useEffect(() => {
+        loadCats();
+    }, []);
+
+    const loadCats = async () => {
+        try {
+            const data = await getBreeds();
+            shuffle(data);
+            setCats(data);
+        } catch (error) {
+            console.error(error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const refreshCats = async () => {
+        setRefreshing(true);
+        await loadCats();
+        setRefreshing(false);
+    };
+
+    if (loading) {
+        return (
+            <View
+                style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                }}
+            >
+                <ActivityIndicator size="large" />
+            </View>
+        );
+    }
+
+    return (
+        <FlatList
+            data={cats}
+            refreshing={refreshing}
+            onRefresh={refreshCats}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+                <TouchableOpacity
+                    onPress={() =>
+                        navigation.navigate("CatDetails", {
+                            breedId: item.id,
+                        })
+                    }
+                >
+                    <View
+                        style={{
+                            padding: 16,
+                            borderBottomWidth: 1,
+                            borderBottomColor: "#ddd",
+                        }}
+                    >
+                        <Text
+                            style={{
+                                fontSize: 18,
+                                fontWeight: "bold",
+                            }}
+                        >
+                            {item.name}
+                        </Text>
+                        <Text>{item.origin}</Text>
+                    </View>
+                </TouchableOpacity>
+            )}
+        />
+    );
+}
