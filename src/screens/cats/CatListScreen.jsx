@@ -1,10 +1,10 @@
 import { useNavigation } from "@react-navigation/native";
-import { ActivityIndicator, FlatList, Text, View, TouchableOpacity, } from "react-native";
+import { ActivityIndicator, FlatList, Text, View, TouchableOpacity, Image, } from "react-native";
 import { useEffect, useState } from "react";
 
 import { getBreeds } from "../../api/catApi";
 
-function shuffle(array) {
+function shuffle(array) { //TODO TODO TODO remove
     let currentIndex = array.length;
 
     while (currentIndex != 0) {
@@ -30,10 +30,10 @@ export default function CatListScreen() {
     const loadCats = async () => {
         try {
             const data = await getBreeds();
-            shuffle(data);
+            shuffle(data);//TODO TODO TODO remove
             setCats(data);
         } catch (error) {
-            console.error(error);
+            console.error("Cat API Error:", error);
         } finally {
             setLoading(false);
         }
@@ -68,9 +68,7 @@ export default function CatListScreen() {
             renderItem={({ item }) => (
                 <TouchableOpacity
                     onPress={() =>
-                        navigation.navigate("CatDetails", {
-                            breedId: item.id,
-                        })
+                        navigation.navigate("CatDetails", { breed: item })
                     }
                 >
                     <View
@@ -80,15 +78,25 @@ export default function CatListScreen() {
                             borderBottomColor: "#ddd",
                         }}
                     >
-                        <Text
-                            style={{
-                                fontSize: 18,
-                                fontWeight: "bold",
-                            }}
-                        >
+                        {item.image?.url && (
+                            <Image
+                                source={{ uri: item.image.url }}
+                                style={{
+                                    width: 100,
+                                    height: 100,
+                                    borderRadius: 10,
+                                    marginBottom: 10,
+                                }}
+                            />
+                        )}
+
+                        <Text style={{ fontSize: 18, fontWeight: "bold" }}>
                             {item.name}
                         </Text>
-                        <Text>{item.origin}</Text>
+
+                        <Text>Origin: {item.origin}</Text>
+
+                        <Text numberOfLines={2}>{item.description}</Text>
                     </View>
                 </TouchableOpacity>
             )}
