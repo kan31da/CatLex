@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import { ActivityIndicator, FlatList, Text, View, TouchableOpacity, Image, } from "react-native";
+import { ActivityIndicator, FlatList, Text, View, TouchableOpacity, Image, TextInput } from "react-native";
 import { useEffect, useState } from "react";
 
 import { getBreeds } from "../../api/catApi";
@@ -22,6 +22,11 @@ export default function CatListScreen() {
     const [cats, setCats] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+    const [search, setSearch] = useState("");
+
+    const filteredCats = cats.filter((cat) =>
+        cat.name.toLowerCase().includes(search.toLowerCase())
+    );
 
     useEffect(() => {
         loadCats();
@@ -61,14 +66,31 @@ export default function CatListScreen() {
 
     return (
         <FlatList
-            data={cats}
+            data={filteredCats}
             refreshing={refreshing}
             onRefresh={refreshCats}
             keyExtractor={(item) => item.id}
+            ListHeaderComponent={
+                <TextInput
+                    placeholder="Search breed..."
+                    value={search}
+                    onChangeText={setSearch}
+                    style={{
+                        borderWidth: 1,
+                        borderColor: "#ddd",
+                        margin: 10,
+                        padding: 10,
+                        borderRadius: 8,
+                        backgroundColor: "#fff",
+                    }}
+                />
+            }
             renderItem={({ item }) => (
                 <TouchableOpacity
                     onPress={() =>
-                        navigation.navigate("CatDetails", { breed: item })
+                        navigation.navigate("CatDetails", {
+                            breed: item,
+                        })
                     }
                 >
                     <View
