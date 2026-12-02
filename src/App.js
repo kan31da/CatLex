@@ -4,17 +4,20 @@ import { StatusBar } from "expo-status-bar";
 
 import RootNavigator from "./navigation/RootNavigator";
 import { AuthProvider } from "./contexts/AuthContext";
+import { CatsProvider } from "./contexts/CatsContext";
 
 export default function App() {
   return (
 
     <AuthProvider>
-      <NavigationContainer>
+      <CatsProvider>
+        <NavigationContainer>
 
-        <StatusBar style="auto" />
-        <RootNavigator />
-        
-      </NavigationContainer>
+          <StatusBar style="auto" />
+          <RootNavigator />
+
+        </NavigationContainer>
+      </CatsProvider>
     </AuthProvider>
 
   );
