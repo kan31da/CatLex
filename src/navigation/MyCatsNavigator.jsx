@@ -1,7 +1,7 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import MyCatsScreen from "../screens/myCats/MyCatsScreen";
-// import AddCatScreen from "../screens/myCats/AddCatScreen";
+import AddCatScreen from "../screens/myCats/AddCatScreen";
 // import EditCatScreen from "../screens/myCats/EditCatScreen";
 
 const Stack = createNativeStackNavigator();
@@ -15,12 +15,12 @@ export default function MyCatsNavigator() {
                 options={{ title: "My Cats" }}
             />
 
-            {/* <Stack.Screen
+            <Stack.Screen
                 name="AddCat"
                 component={AddCatScreen}
             />
 
-            <Stack.Screen
+            {/* <Stack.Screen
                 name="EditCat"
                 component={EditCatScreen}
             /> */}
