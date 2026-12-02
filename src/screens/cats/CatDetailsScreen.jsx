@@ -1,4 +1,4 @@
-import { Image, ScrollView, Text } from "react-native";
+import { ScrollView, Text, Image } from "react-native";
 import { useRoute } from "@react-navigation/native";
 
 export default function CatDetailsScreen() {
@@ -16,39 +16,59 @@ export default function CatDetailsScreen() {
                         borderRadius: 12,
                         marginBottom: 20,
                     }}
+                    resizeMode="cover"
                 />
             )}
 
-            <Text style={{ fontSize: 28, fontWeight: "bold" }}>
+            <Text
+                style={{
+                    fontSize: 28,
+                    fontWeight: "bold",
+                    marginBottom: 10,
+                }}
+            >
                 {breed.name}
             </Text>
 
-            <Text style={{ marginTop: 10, fontSize: 16 }}>
-                Origin: {breed.origin}
+            <Text style={{ marginBottom: 8, fontSize: 16 }}>
+                🌍 Origin: {breed.origin}
             </Text>
 
-            <Text style={{ marginTop: 10, fontSize: 16 }}>
-                Life Span: {breed.life_span} years
+            <Text style={{ marginBottom: 8, fontSize: 16 }}>
+                ⌛ Life Span: {breed.life_span} years
             </Text>
 
-            <Text style={{ marginTop: 10, fontSize: 16 }}>
-                Temperament:
-            </Text>
-            <Text>{breed.temperament}</Text>
+            {breed.weight?.metric && (
+                <Text style={{ marginBottom: 8, fontSize: 16 }}>
+                    ⚖️ Weight: {breed.weight.metric} kg
+                </Text>
+            )}
 
             <Text
                 style={{
-                    marginTop: 20,
                     fontSize: 18,
                     fontWeight: "bold",
+                    marginTop: 20,
+                    marginBottom: 10,
+                }}
+            >
+                Temperament
+            </Text>
+
+            <Text style={{ lineHeight: 22 }}>{breed.temperament}</Text>
+
+            <Text
+                style={{
+                    fontSize: 18,
+                    fontWeight: "bold",
+                    marginTop: 20,
+                    marginBottom: 10,
                 }}
             >
                 Description
             </Text>
 
-            <Text style={{ marginTop: 10, lineHeight: 22 }}>
-                {breed.description}
-            </Text>
+            <Text style={{ lineHeight: 24 }}>{breed.description}</Text>
         </ScrollView>
     );
 }
