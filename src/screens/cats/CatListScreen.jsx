@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import { ActivityIndicator, FlatList, Text, View, TouchableOpacity, Image, TextInput } from "react-native";
+import { ActivityIndicator, FlatList, Image, Text, TextInput, TouchableOpacity, View, } from "react-native";
 import { useEffect, useState } from "react";
 
 import { getBreeds } from "../../api/catApi";
@@ -28,10 +28,6 @@ export default function CatListScreen() {
         cat.name.toLowerCase().includes(search.toLowerCase())
     );
 
-    useEffect(() => {
-        loadCats();
-    }, []);
-
     const loadCats = async () => {
         try {
             const data = await getBreeds();
@@ -43,6 +39,23 @@ export default function CatListScreen() {
             setLoading(false);
         }
     };
+
+    useEffect(() => {
+        let active = true;
+
+        getBreeds()
+            .then((data) => {
+                if (active) setCats(data);
+            })
+            .catch((error) => console.error("Cat API Error:", error))
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
 
     const refreshCats = async () => {
         setRefreshing(true);
@@ -88,9 +101,7 @@ export default function CatListScreen() {
             renderItem={({ item }) => (
                 <TouchableOpacity
                     onPress={() =>
-                        navigation.navigate("CatDetails", {
-                            breed: item,
-                        })
+                        navigation.navigate("CatDetails", { breed: item })
                     }
                 >
                     <View
@@ -100,7 +111,7 @@ export default function CatListScreen() {
                             borderBottomColor: "#ddd",
                         }}
                     >
-                        {item.image?.url && (
+                        {item.image?.url ? (
                             <Image
                                 source={{ uri: item.image.url }}
                                 style={{
@@ -110,7 +121,7 @@ export default function CatListScreen() {
                                     marginBottom: 10,
                                 }}
                             />
-                        )}
+                        ) : null}
 
                         <Text style={{ fontSize: 18, fontWeight: "bold" }}>
                             {item.name}

@@ -1,67 +1,195 @@
 import { useEffect, useState } from "react";
-import { View, TextInput, Button } from "react-native";
-import { useRoute, useNavigation } from "@react-navigation/native";
+import { Alert, Button, Image, ScrollView, Switch, Text, TextInput, View, } from "react-native";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import * as ImagePicker from "expo-image-picker";
 
-import { getCat } from "../../services/myCatsService";
+import { getCat, photoErrorMessage, uploadCatPhoto, } from "../../services/myCatsService";
 import { useCats } from "../../contexts/CatsContext";
 
 export default function EditCatScreen() {
     const route = useRoute();
     const navigation = useNavigation();
-
     const { editCat, removeCat } = useCats();
     const { catId } = route.params;
 
     const [name, setName] = useState("");
     const [birthDate, setBirthDate] = useState("");
+    const [isIndoor, setIsIndoor] = useState(false);
+    const [photoUrl, setPhotoUrl] = useState("");
+    const [newImage, setNewImage] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
 
     useEffect(() => {
-        void loadCat();
-    }, []);
+        let active = true;
 
-    const loadCat = async () => {
-        const cat = await getCat(catId);
-        setName(cat.name);
-        setBirthDate(cat.birthDate);
+        getCat(catId)
+            .then((cat) => {
+                if (!active) return;
+
+                setName(cat.name);
+                setBirthDate(cat.birthDate);
+                setIsIndoor(cat.isIndoor);
+                setPhotoUrl(cat.photoUrl ?? "");
+            })
+            .catch(() => {
+                if (active) {
+                    setError("Could not load this cat. Please go back and try again.");
+                }
+            })
+            .finally(() => {
+                if (active) setLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [catId]);
+
+    const pickImage = async () => {
+        try {
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ["images"],
+                quality: 0.8,
+            });
+
+            if (!result.canceled) {
+                setNewImage(result.assets[0]);
+            }
+        } catch {
+            setError("Could not open your photos. Please try again.");
+        }
     };
 
     const save = async () => {
-        await editCat(catId, {
-            name,
-            birthDate,
-        });
+        if (!name.trim() || !birthDate.trim()) {
+            setError("Enter a name and birth date.");
+            return;
+        }
 
-        navigation.goBack();
+        setBusy(true);
+        setError("");
+
+        try {
+            const updatedPhoto = newImage
+                ? await uploadCatPhoto(newImage)
+                : photoUrl;
+
+            await editCat(catId, {
+                name: name.trim(),
+                birthDate: birthDate.trim(),
+                isIndoor,
+                photoUrl: updatedPhoto,
+            });
+
+            navigation.goBack();
+        } catch (error) {
+            setError(photoErrorMessage(error));
+        } finally {
+            setBusy(false);
+        }
     };
 
-    const deleteCat = async () => {
-        await removeCat(catId);
-        navigation.goBack();
+    const remove = () => {
+        Alert.alert(
+            "Delete cat?",
+            "This will remove this cat from your list.",
+            [
+                { text: "Cancel", style: "cancel" },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: () => {
+                        setBusy(true);
+
+                        void removeCat(catId)
+                            .then(() => navigation.goBack())
+                            .catch(() =>
+                                setError("Could not delete this cat. Please try again.")
+                            )
+                            .finally(() => setBusy(false));
+                    },
+                },
+            ]
+        );
     };
 
     return (
-        <View style={{ flex: 1, padding: 20, gap: 15 }}>
+        <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={{ padding: 20, gap: 16 }}
+        >
+            {newImage || photoUrl ? (
+                <Image
+                    source={{ uri: newImage?.uri || photoUrl }}
+                    style={{
+                        width: 180,
+                        height: 180,
+                        borderRadius: 20,
+                        alignSelf: "center",
+                    }}
+                />
+            ) : null}
+
+            <Button
+                title={photoUrl || newImage ? "Change photo" : "Add photo"}
+                onPress={pickImage}
+                disabled={loading || busy}
+            />
+
             <TextInput
+                accessibilityLabel="Cat name"
                 value={name}
                 onChangeText={setName}
                 placeholder="Name"
-                style={{ borderWidth: 1, padding: 10 }}
+                style={inputStyle}
             />
 
             <TextInput
+                accessibilityLabel="Birth date"
                 value={birthDate}
                 onChangeText={setBirthDate}
-                placeholder="Birth Date"
-                style={{ borderWidth: 1, padding: 10 }}
+                placeholder="Birth date"
+                style={inputStyle}
             />
 
-            <Button title="Save Changes" onPress={save} />
+            <View
+                style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                }}
+            >
+                <Text>Indoor cat</Text>
+                <Switch value={isIndoor} onValueChange={setIsIndoor} />
+            </View>
+
+            {error ? (
+                <Text accessibilityRole="alert" style={{ color: "#b42318" }}>
+                    {error}
+                </Text>
+            ) : null}
 
             <Button
-                title="Delete Cat"
-                color="red"
-                onPress={deleteCat}
+                title={busy ? "Saving..." : "Save changes"}
+                onPress={() => void save()}
+                disabled={busy || loading || (!!error && !name)}
             />
-        </View>
+
+            <Button
+                title="Delete cat"
+                color="#b42318"
+                onPress={remove}
+                disabled={busy || loading}
+            />
+        </ScrollView>
     );
 }
+
+const inputStyle = {
+    borderWidth: 1,
+    borderColor: "#d8d7e3",
+    borderRadius: 10,
+    padding: 12,
+};

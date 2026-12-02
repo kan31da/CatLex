@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState, } from "react";
 
 import { createCat, getCats, updateCat, deleteCat, } from "../services/myCatsService";
 
@@ -10,35 +10,45 @@ export function CatsProvider({ children }) {
     const { user } = useAuth();
     const [cats, setCats] = useState([]);
 
-    const loadCats = async () => {
+    const loadCats = useCallback(async () => {
         if (!user) {
-            setCats([]);
             return;
         }
 
         const data = await getCats(user.uid);
         setCats(data);
-    };
+    }, [user]);
 
     const addCat = async (cat) => {
-        if (!user) return;
+        if (!user) {
+            throw new Error("You must be signed in to add a cat");
+        }
 
-        await createCat({
+        const newCat = {
             ...cat,
             ownerId: user.uid,
-        });
+        };
 
-        await loadCats();
+        const id = await createCat(newCat);
+        setCats((current) => [...current, { ...newCat, id }]);
     };
 
     const editCat = async (catId, cat) => {
         await updateCat(catId, cat);
-        await loadCats();
+
+        setCats((current) =>
+            current.map((item) =>
+                item.id === catId ? { ...item, ...cat } : item
+            )
+        );
     };
 
     const removeCat = async (catId) => {
         await deleteCat(catId);
-        await loadCats();
+
+        setCats((current) =>
+            current.filter((item) => item.id !== catId)
+        );
     };
 
     return (
