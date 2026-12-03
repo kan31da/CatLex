@@ -7,6 +7,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useCats } from "../../contexts/CatsContext";
 import { useAuth } from "../../contexts/AuthContext";
 import { photoErrorMessage, uploadCatPhoto, } from "../../services/myCatsService";
+import BirthDatePicker from "../../components/BirthDatePicker";
 
 export default function AddCatScreen() {
     const { user } = useAuth();
@@ -136,12 +137,7 @@ export default function AddCatScreen() {
                     name="birthDate"
                     rules={{ required: "Birth date is required" }}
                     render={({ field }) => (
-                        <TextInput
-                            placeholder="Birth Date"
-                            value={field.value}
-                            onChangeText={field.onChange}
-                            style={inputStyle}
-                        />
+                        <BirthDatePicker value={field.value} onChange={field.onChange} />
                     )}
                 />
 

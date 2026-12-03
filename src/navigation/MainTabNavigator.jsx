@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import HomeNavigator from "./HomeNavigator";
 import MyCatsNavigator from "./MyCatsNavigator";
 import ProfileScreen from "../screens/profile/ProfileScreen";
+import CommunityCatsScreen from "../screens/cats/CommunityCatsScreen";
 
 const Tab = createBottomTabNavigator();
 
@@ -15,12 +16,13 @@ export default function MainTabNavigator() {
             tabBarStyle: { backgroundColor: "#fff", borderTopColor: "#eeedf3", paddingTop: 8 },
             tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
             tabBarIcon: ({ color, size, focused }) => {
-                const name = route.name === "Home" ? (focused ? "home" : "home-outline") : route.name === "MyCatsTab" ? (focused ? "paw" : "paw-outline") : (focused ? "person" : "person-outline");
+                const name = route.name === "Home" ? (focused ? "home" : "home-outline") : route.name === "MyCatsTab" ? (focused ? "paw" : "paw-outline") : route.name === "Community" ? (focused ? "heart" : "heart-outline") : (focused ? "person" : "person-outline");
                 return <Ionicons name={name} size={size} color={color} />;
             },
         })}>
             <Tab.Screen name="Home" component={HomeNavigator} />
             <Tab.Screen name="MyCatsTab" component={MyCatsNavigator} options={{ title: "My Cats" }} />
+            <Tab.Screen name="Community" component={CommunityCatsScreen} options={{ title: "Cats" }} />
             <Tab.Screen name="Profile" component={ProfileScreen} />
         </Tab.Navigator>
     );

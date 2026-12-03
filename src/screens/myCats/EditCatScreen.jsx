@@ -5,6 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 
 import { getCat, photoErrorMessage, uploadCatPhoto, } from "../../services/myCatsService";
 import { useCats } from "../../contexts/CatsContext";
+import BirthDatePicker from "../../components/BirthDatePicker";
 
 export default function EditCatScreen() {
     const route = useRoute();
@@ -146,13 +147,7 @@ export default function EditCatScreen() {
                 style={inputStyle}
             />
 
-            <TextInput
-                accessibilityLabel="Birth date"
-                value={birthDate}
-                onChangeText={setBirthDate}
-                placeholder="Birth date"
-                style={inputStyle}
-            />
+            <BirthDatePicker value={birthDate} onChange={setBirthDate} />
 
             <View
                 style={{
