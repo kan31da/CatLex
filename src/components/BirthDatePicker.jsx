@@ -1,64 +1,60 @@
-import { useState } from "react";
-import { Button, Platform, TextInput, View } from "react-native";
-import DateTimePicker from "@react-native-community/datetimepicker";
-
-export default function BirthDatePicker({ value, onChange }) {
-    const [show, setShow] = useState(false);
-
+import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
+import { Pressable, StyleSheet, Text } from "react-native";
+import { colors, radius, spacing } from "../styles/theme";
+function parseDate(value) {
     const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-    const date = parts
-        ? new Date(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]))
-        : new Date();
 
-    if (Platform.OS === "web") {
-        return (
-            <TextInput
-                accessibilityLabel="Birth date"
-                value={value}
-                onChangeText={onChange}
-                placeholder="YYYY-MM-DD"
-                style={{
-                    borderWidth: 1,
-                    borderRadius: 8,
-                    padding: 12,
-                }}
-            />
-        );
+    if (!parts) {
+        return null;
     }
-
+    
+    const year = Number(parts[1]);
+    const month = Number(parts[2]) - 1;
+    const day = Number(parts[3]);
+    const date = new Date(year, month, day);
+    return date.getFullYear() === year &&
+        date.getMonth() === month &&
+        date.getDate() === day
+        ? date
+        : null;
+}
+function formatDate(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+}
+export default function BirthDatePicker({ value, onChange }) {
+    const openPicker = () => {
+        const today = new Date();
+        const selected = parseDate(value);
+        DateTimePickerAndroid.open({
+            value: selected && selected <= today ? selected : today,
+            mode: "date",
+            maximumDate: today,
+            onValueChange: (_event, date) => onChange(formatDate(date)),
+        });
+    };
     return (
-        <View>
-            <Button
-                title={value || "Select birth date"}
-                onPress={() => setShow(true)}
-            />
-
-            {show && (
-                <DateTimePicker
-                    value={date}
-                    mode="date"
-                    maximumDate={new Date()}
-                    onChange={(_event, selected) => {
-                        if (Platform.OS === "android") {
-                            setShow(false);
-                        }
-
-                        if (selected) {
-                            const formattedDate = [
-                                selected.getFullYear(),
-                                String(selected.getMonth() + 1).padStart(2, "0"),
-                                String(selected.getDate()).padStart(2, "0"),
-                            ].join("-");
-
-                            onChange(formattedDate);
-                        }
-                    }}
-                />
-            )}
-
-            {show && Platform.OS === "ios" && (
-                <Button title="Done" onPress={() => setShow(false)} />
-            )}
-        </View>
+        <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Birth date, ${value || "not selected"}`}
+            onPress={openPicker}
+            style={styles.button}
+        >
+            <Text style={styles.label}>Birth date</Text>
+            <Text style={styles.value}>{value || "Select a date"}</Text>
+        </Pressable>
     );
 }
+const styles = StyleSheet.create({
+    button: {
+        borderWidth: 1,
+        borderColor: "#aaa",
+        borderRadius: radius.input,
+        padding: spacing.md,
+        gap: spacing.xs,
+    },
+    label: { color: colors.secondaryText, fontSize: 12 },
+    value: { color: colors.text, fontSize: 16 },
+});

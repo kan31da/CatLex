@@ -1,94 +1,89 @@
 import { useCallback, useState } from "react";
-import { FlatList, Image, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View, } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
 import { useCats } from "../../contexts/CatsContext";
+import { catDetailsStyles } from "../../styles/catDetailsStyles";
+import { colors, radius, spacing } from "../../styles/theme";
 
 export default function MyCatsScreen() {
     const navigation = useNavigation();
     const { cats, loadCats } = useCats();
     const [error, setError] = useState("");
-
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
     useFocusEffect(
         useCallback(() => {
             let active = true;
-
             void loadCats()
                 .then(() => {
                     if (active) setError("");
                 })
                 .catch(() => {
-                    if (active) {
-                        setError("Could not load your cats. Please try again.");
-                    }
+                    if (active) setError("Could not load your cats. Please try again.");
+                })
+                .finally(() => {
+                    if (active) setLoading(false);
                 });
-
             return () => {
                 active = false;
             };
         }, [loadCats])
     );
-
     return (
-        <View style={{ flex: 1, backgroundColor: "#f7f6fb" }}>
+        <View style={styles.screen}>
             <FlatList
                 data={cats}
-                keyExtractor={(item) => item.id}
-                contentContainerStyle={{
-                    padding: 20,
-                    gap: 12,
-                    flexGrow: 1,
+                refreshing={refreshing}
+                onRefresh={() => {
+                    setRefreshing(true);
+                    void loadCats()
+                        .then(() => setError(""))
+                        .catch(() =>
+                            setError("Could not load your cats. Please try again.")
+                        )
+                        .finally(() => setRefreshing(false));
                 }}
+                keyExtractor={(item) => item.id}
+                contentContainerStyle={catDetailsStyles.content}
                 ListHeaderComponent={
-                    <View
-                        style={{
-                            flexDirection: "row",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            marginBottom: 12,
-                        }}
-                    >
-                        <View>
-                            <Text
-                                style={{
-                                    fontSize: 25,
-                                    fontWeight: "700",
-                                    color: "#252239",
-                                }}
-                            >
-                                My cats
-                            </Text>
-                            <Text style={{ color: "#767389", marginTop: 4 }}>
-                                Your feline family
-                            </Text>
-                        </View>
-
-                        <Pressable
-                            accessibilityRole="button"
-                            onPress={() => navigation.navigate("AddCat")}
+                    <View>
+                        <View
                             style={{
-                                backgroundColor: "#6d5ce7",
-                                borderRadius: 14,
-                                paddingHorizontal: 16,
-                                paddingVertical: 12,
+                                flexDirection: "row",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                marginBottom: 12,
                             }}
                         >
-                            <Text style={{ color: "white", fontWeight: "700" }}>
-                                + Add cat
+                            <View>
+                                <Text style={{ color: colors.muted, marginTop: 4 }}>
+                                    Your feline family
+                                </Text>
+                            </View>
+                            <Pressable
+                                accessibilityRole="button"
+                                onPress={() => navigation.navigate("AddCat")}
+                                style={styles.addButton}
+                            >
+                                <Text style={styles.addText}>+ Add cat</Text>
+                            </Pressable>
+                        </View>
+                        {error ? (
+                            <Text accessibilityRole="alert" style={styles.error}>
+                                {error}
                             </Text>
-                        </Pressable>
+                        ) : null}
                     </View>
                 }
                 ListEmptyComponent={
-                    <Text
-                        style={{
-                            color: "#767389",
-                            textAlign: "center",
-                            marginTop: 40,
-                        }}
-                    >
-                        {error || "No cats yet. Add your first cat to get started."}
-                    </Text>
+                    loading ? (
+                        <ActivityIndicator />
+                    ) : (
+                        <Text style={styles.empty}>
+                            {error || "No cats yet. Add your first cat to get started."}
+                        </Text>
+                    )
                 }
                 renderItem={({ item }) => (
                     <Pressable
@@ -97,75 +92,58 @@ export default function MyCatsScreen() {
                         onPress={() =>
                             navigation.navigate("CatDetails", { catId: item.id })
                         }
-                        style={{
-                            backgroundColor: "white",
-                            borderRadius: 18,
-                            padding: 12,
-                            flexDirection: "row",
-                            alignItems: "center",
-                            gap: 15,
-                        }}
+                        style={styles.card}
                     >
                         {item.photoUrl ? (
                             <Image
                                 source={{ uri: item.photoUrl }}
-                                style={{
-                                    width: 92,
-                                    height: 92,
-                                    borderRadius: 13,
-                                    backgroundColor: "#eeecf8",
-                                }}
+                                style={catDetailsStyles.communityPhoto}
                             />
                         ) : (
                             <View
-                                style={{
-                                    width: 92,
-                                    height: 92,
-                                    borderRadius: 13,
-                                    backgroundColor: "#eeecf8",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                }}
+                                style={[
+                                    catDetailsStyles.communityPhoto,
+                                    catDetailsStyles.placeholder,
+                                ]}
                             >
-                                <Ionicons
-                                    name="paw"
-                                    size={32}
-                                    color="#a49acb"
-                                />
+                                <Ionicons name="paw" size={32} color={colors.placeholderIcon} />
                             </View>
                         )}
-
                         <View style={{ flex: 1, gap: 5 }}>
                             <Text
-                                style={{
-                                    fontSize: 18,
-                                    fontWeight: "700",
-                                    color: "#252239",
-                                }}
+                                style={{ fontSize: 18, fontWeight: "700", color: colors.text }}
                             >
                                 {item.name}
                             </Text>
-                            <Text style={{ color: "#767389" }}>
-                                Born {item.birthDate}
-                            </Text>
-                            <Text
-                                style={{
-                                    color: "#6d5ce7",
-                                    fontWeight: "600",
-                                }}
-                            >
+                            <Text style={{ color: colors.muted }}>Born {item.birthDate}</Text>
+                            <Text style={catDetailsStyles.badge}>
                                 {item.isIndoor ? "Indoor cat" : "Outdoor cat"}
                             </Text>
                         </View>
-
-                        <Ionicons
-                            name="chevron-forward"
-                            size={20}
-                            color="#aaa6b9"
-                        />
+                        <Ionicons name="chevron-forward" size={20} color={colors.muted} />
                     </Pressable>
                 )}
             />
         </View>
     );
 }
+const styles = StyleSheet.create({
+    screen: { flex: 1, backgroundColor: colors.background },
+    addButton: {
+        backgroundColor: colors.primary,
+        borderRadius: 14,
+        paddingHorizontal: spacing.lg,
+        paddingVertical: spacing.md,
+    },
+    addText: { color: colors.surface, fontWeight: "700" },
+    error: { color: colors.danger },
+    empty: { color: colors.muted, textAlign: "center", marginTop: 40 },
+    card: {
+        backgroundColor: colors.surface,
+        borderRadius: radius.card,
+        padding: spacing.md,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 15,
+    },
+});
