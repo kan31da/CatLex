@@ -4,7 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import HomeNavigator from "./HomeNavigator";
 import MyCatsNavigator from "./MyCatsNavigator";
 import ProfileScreen from "../screens/profile/ProfileScreen";
-import CommunityCatsScreen from "../screens/cats/CommunityCatsScreen";
+import CommunityNavigator from "./CommunityNavigator";
 
 const Tab = createBottomTabNavigator();
 
@@ -22,7 +22,7 @@ export default function MainTabNavigator() {
         })}>
             <Tab.Screen name="Home" component={HomeNavigator} />
             <Tab.Screen name="MyCatsTab" component={MyCatsNavigator} options={{ title: "My Cats" }} />
-            <Tab.Screen name="Community" component={CommunityCatsScreen} options={{ title: "Cats" }} />
+            <Tab.Screen name="Community" component={CommunityNavigator} options={{ title: "Cats", headerShown: false }} />
             <Tab.Screen name="Profile" component={ProfileScreen} />
         </Tab.Navigator>
     );
