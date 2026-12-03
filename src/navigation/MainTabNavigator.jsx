@@ -5,12 +5,22 @@ import MyCatsNavigator from "./MyCatsNavigator";
 import ProfileScreen from "../screens/profile/ProfileScreen";
 import CommunityNavigator from "./CommunityNavigator";
 import { colors } from "../styles/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
 const Tab = createBottomTabNavigator();
+
 export default function MainTabNavigator() {
+    const insets = useSafeAreaInsets();
     return (<Tab.Navigator screenOptions={({ route }) => ({
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: "#9290a3",
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: "#eeedf3", paddingTop: 8 },
+        tabBarStyle: {
+            backgroundColor: colors.surface,
+            borderTopColor: "#eeedf3",
+            height: 64 + insets.bottom,
+            paddingTop: 6,
+            paddingBottom: Math.max(insets.bottom, 8),
+        },
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
         tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
