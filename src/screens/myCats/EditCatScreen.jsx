@@ -105,7 +105,7 @@ export default function EditCatScreen() {
                         setBusy(true);
 
                         void removeCat(catId)
-                            .then(() => navigation.goBack())
+                            .then(() => navigation.popTo("MyCats"))
                             .catch(() =>
                                 setError("Could not delete this cat. Please try again.")
                             )

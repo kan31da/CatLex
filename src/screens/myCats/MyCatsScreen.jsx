@@ -93,9 +93,9 @@ export default function MyCatsScreen() {
                 renderItem={({ item }) => (
                     <Pressable
                         accessibilityRole="button"
-                        accessibilityLabel={`Edit ${item.name}`}
+                        accessibilityLabel={`View ${item.name}`}
                         onPress={() =>
-                            navigation.navigate("EditCat", { catId: item.id })
+                            navigation.navigate("CatDetails", { catId: item.id })
                         }
                         style={{
                             backgroundColor: "white",
