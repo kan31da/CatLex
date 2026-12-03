@@ -1,20 +1,23 @@
+import { colors, sharedStyles, spacing } from "../../styles/theme";
 import { useEffect, useState } from "react";
 import { Alert, Button, Image, ScrollView, Switch, Text, TextInput, View, } from "react-native";
-import { useNavigation, useRoute } from "@react-navigation/native";
+import { useRoute, useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
-
 import { getCat, photoErrorMessage, uploadCatPhoto, } from "../../services/myCatsService";
 import { useCats } from "../../contexts/CatsContext";
 import BirthDatePicker from "../../components/BirthDatePicker";
+import CatExtraFields from "../../components/CatExtraFields";
 
 export default function EditCatScreen() {
     const route = useRoute();
     const navigation = useNavigation();
     const { editCat, removeCat } = useCats();
     const { catId } = route.params;
-
     const [name, setName] = useState("");
     const [birthDate, setBirthDate] = useState("");
+    const [description, setDescription] = useState("");
+    const [origin, setOrigin] = useState("");
+    const [location, setLocation] = useState("");
     const [isIndoor, setIsIndoor] = useState(false);
     const [photoUrl, setPhotoUrl] = useState("");
     const [newImage, setNewImage] = useState(null);
@@ -24,25 +27,24 @@ export default function EditCatScreen() {
 
     useEffect(() => {
         let active = true;
-
         getCat(catId)
             .then((cat) => {
                 if (!active) return;
-
                 setName(cat.name);
                 setBirthDate(cat.birthDate);
                 setIsIndoor(cat.isIndoor);
                 setPhotoUrl(cat.photoUrl ?? "");
+                setDescription(cat.description ?? "");
+                setOrigin(cat.origin ?? "");
+                setLocation(cat.location ?? "");
             })
             .catch(() => {
-                if (active) {
+                if (active)
                     setError("Could not load this cat. Please go back and try again.");
-                }
             })
             .finally(() => {
                 if (active) setLoading(false);
             });
-
         return () => {
             active = false;
         };
@@ -54,10 +56,7 @@ export default function EditCatScreen() {
                 mediaTypes: ["images"],
                 quality: 0.8,
             });
-
-            if (!result.canceled) {
-                setNewImage(result.assets[0]);
-            }
+            if (!result.canceled) setNewImage(result.assets[0]);
         } catch {
             setError("Could not open your photos. Please try again.");
         }
@@ -68,22 +67,19 @@ export default function EditCatScreen() {
             setError("Enter a name and birth date.");
             return;
         }
-
         setBusy(true);
         setError("");
-
         try {
-            const updatedPhoto = newImage
-                ? await uploadCatPhoto(newImage)
-                : photoUrl;
-
+            const updatedPhoto = newImage ? await uploadCatPhoto(newImage) : photoUrl;
             await editCat(catId, {
                 name: name.trim(),
                 birthDate: birthDate.trim(),
                 isIndoor,
                 photoUrl: updatedPhoto,
+                description,
+                origin,
+                location,
             });
-
             navigation.goBack();
         } catch (error) {
             setError(photoErrorMessage(error));
@@ -92,34 +88,28 @@ export default function EditCatScreen() {
         }
     };
 
-    const remove = () => {
-        Alert.alert(
-            "Delete cat?",
-            "This will remove this cat from your list.",
-            [
-                { text: "Cancel", style: "cancel" },
-                {
-                    text: "Delete",
-                    style: "destructive",
-                    onPress: () => {
-                        setBusy(true);
-
-                        void removeCat(catId)
-                            .then(() => navigation.popTo("MyCats"))
-                            .catch(() =>
-                                setError("Could not delete this cat. Please try again.")
-                            )
-                            .finally(() => setBusy(false));
-                    },
+    const remove = () =>
+        Alert.alert("Delete cat?", "This will remove this cat from your list.", [
+            { text: "Cancel", style: "cancel" },
+            {
+                text: "Delete",
+                style: "destructive",
+                onPress: () => {
+                    setBusy(true);
+                    void removeCat(catId)
+                        .then(() => navigation.popTo("MyCats"))
+                        .catch(() =>
+                            setError("Could not delete this cat. Please try again.")
+                        )
+                        .finally(() => setBusy(false));
                 },
-            ]
-        );
-    };
+            },
+        ]);
 
     return (
         <ScrollView
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: 20, gap: 16 }}
+            contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
         >
             {newImage || photoUrl ? (
                 <Image
@@ -132,23 +122,27 @@ export default function EditCatScreen() {
                     }}
                 />
             ) : null}
-
             <Button
                 title={photoUrl || newImage ? "Change photo" : "Add photo"}
                 onPress={pickImage}
                 disabled={loading || busy}
             />
-
             <TextInput
                 accessibilityLabel="Cat name"
                 value={name}
                 onChangeText={setName}
                 placeholder="Name"
-                style={inputStyle}
+                style={sharedStyles.input}
             />
-
             <BirthDatePicker value={birthDate} onChange={setBirthDate} />
-
+            <CatExtraFields
+                description={description}
+                onDescriptionChange={setDescription}
+                origin={origin}
+                onOriginChange={setOrigin}
+                location={location}
+                onLocationChange={setLocation}
+            />
             <View
                 style={{
                     flexDirection: "row",
@@ -159,32 +153,22 @@ export default function EditCatScreen() {
                 <Text>Indoor cat</Text>
                 <Switch value={isIndoor} onValueChange={setIsIndoor} />
             </View>
-
             {error ? (
-                <Text accessibilityRole="alert" style={{ color: "#b42318" }}>
+                <Text accessibilityRole="alert" style={sharedStyles.error}>
                     {error}
                 </Text>
             ) : null}
-
             <Button
                 title={busy ? "Saving..." : "Save changes"}
                 onPress={() => void save()}
                 disabled={busy || loading || (!!error && !name)}
             />
-
             <Button
                 title="Delete cat"
-                color="#b42318"
+                color={colors.danger}
                 onPress={remove}
                 disabled={busy || loading}
             />
         </ScrollView>
     );
 }
-
-const inputStyle = {
-    borderWidth: 1,
-    borderColor: "#d8d7e3",
-    borderRadius: 10,
-    padding: 12,
-};

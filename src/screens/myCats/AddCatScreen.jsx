@@ -22,6 +22,7 @@ export default function AddCatScreen() {
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState("");
     const navigation = useNavigation();
+
     const {
         control,
         handleSubmit,
@@ -32,6 +33,7 @@ export default function AddCatScreen() {
             birthDate: "",
         },
     });
+
     const onSubmit = async (data) => {
         if (!user) {
             return;
@@ -61,6 +63,7 @@ export default function AddCatScreen() {
             setSaving(false);
         }
     };
+
     const pickImage = async () => {
         try {
             const result = await ImagePicker.launchImageLibraryAsync({
@@ -75,6 +78,7 @@ export default function AddCatScreen() {
             setSaveError(photoErrorMessage(error));
         }
     };
+
     const takePhoto = async () => {
         try {
             const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -96,6 +100,7 @@ export default function AddCatScreen() {
             setSaveError(photoErrorMessage(error));
         }
     };
+
     return (
         <KeyboardAvoidingView
             style={{ flex: 1 }}

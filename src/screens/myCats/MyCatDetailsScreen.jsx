@@ -7,6 +7,7 @@ import { colors, spacing } from "../../styles/theme";
 export default function MyCatDetailsScreen({ route, navigation }) {
     const { cats } = useCats();
     const cat = cats.find((item) => item.id === route.params.catId);
+
     if (!cat) {
         return (
             <View style={styles.empty}>
@@ -18,6 +19,7 @@ export default function MyCatDetailsScreen({ route, navigation }) {
             </View>
         );
     }
+
     return (
         <ScrollView contentContainerStyle={styles.content}>
             {cat.photoUrl ? (
@@ -50,6 +52,7 @@ export default function MyCatDetailsScreen({ route, navigation }) {
         </ScrollView>
     );
 }
+
 const styles = {
     ...catDetailsStyles,
     ...StyleSheet.create({

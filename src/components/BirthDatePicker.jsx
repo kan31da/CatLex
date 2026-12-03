@@ -1,13 +1,14 @@
 import { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { colors, radius, spacing } from "../styles/theme";
+
 function parseDate(value) {
     const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
 
     if (!parts) {
         return null;
     }
-    
+
     const year = Number(parts[1]);
     const month = Number(parts[2]) - 1;
     const day = Number(parts[3]);
@@ -18,12 +19,14 @@ function parseDate(value) {
         ? date
         : null;
 }
+
 function formatDate(date) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     return `${year}-${month}-${day}`;
 }
+
 export default function BirthDatePicker({ value, onChange }) {
     const openPicker = () => {
         const today = new Date();
@@ -47,6 +50,7 @@ export default function BirthDatePicker({ value, onChange }) {
         </Pressable>
     );
 }
+
 const styles = StyleSheet.create({
     button: {
         borderWidth: 1,

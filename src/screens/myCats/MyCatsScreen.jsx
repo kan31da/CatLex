@@ -12,6 +12,7 @@ export default function MyCatsScreen() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
+
     useFocusEffect(
         useCallback(() => {
             let active = true;
@@ -30,6 +31,7 @@ export default function MyCatsScreen() {
             };
         }, [loadCats])
     );
+
     return (
         <View style={styles.screen}>
             <FlatList
@@ -127,6 +129,7 @@ export default function MyCatsScreen() {
         </View>
     );
 }
+
 const styles = StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.background },
     addButton: {

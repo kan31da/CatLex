@@ -1,6 +1,7 @@
 import { Button, StyleSheet, Text, TextInput, View } from "react-native";
 import { useCatLocation } from "../hooks/useCatLocation";
 import { colors, radius, spacing } from "../styles/theme";
+
 export default function CatExtraFields(props) {
     const { pickLocation, locating, locationError } = useCatLocation();
     return (
@@ -48,6 +49,7 @@ export default function CatExtraFields(props) {
         </View>
     );
 }
+
 const styles = StyleSheet.create({
     group: { gap: spacing.md },
     input: {
