@@ -12,6 +12,7 @@ export default function CommunityCatDetailsScreen({ route }) {
     const [favorite, setFavoriteState] = useState(route.params.isFavorite);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
+
     const toggleFavorite = async () => {
         if (!user || user.uid === cat.ownerId || busy) return;
         setBusy(true);
@@ -25,6 +26,7 @@ export default function CommunityCatDetailsScreen({ route }) {
             setBusy(false);
         }
     };
+
     return (
         <ScrollView contentContainerStyle={styles.content}>
             {cat.photoUrl ? (
@@ -80,6 +82,7 @@ export default function CommunityCatDetailsScreen({ route }) {
         </ScrollView>
     );
 }
+
 const styles = {
     ...catDetailsStyles,
     ...StyleSheet.create({
