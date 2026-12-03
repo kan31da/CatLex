@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, Image, Pressable, Text, TextInput, View, Animated } from "react-native";
+import { ActivityIndicator, Animated, FlatList, Image, LayoutAnimation, Pressable, Text, TextInput, View, } from "react-native";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { Ionicons } from "@expo/vector-icons";
-
 import { useAuth } from "../../contexts/AuthContext";
 import { getCommunityCats, getFavoriteIds, setFavorite, } from "../../services/myCatsService";
+import { catDetailsStyles as styles } from "../../styles/catDetailsStyles";
+import { colors } from "../../styles/theme";
 
 export default function CommunityCatsScreen() {
     const { user } = useAuth();
     const navigation = useNavigation();
-
     const [cats, setCats] = useState([]);
     const [favorites, setFavorites] = useState([]);
     const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -26,7 +26,6 @@ export default function CommunityCatsScreen() {
             duration: 250,
             useNativeDriver: true,
         });
-
         animation.start();
         return () => animation.stop();
     }, [opacity]);
@@ -34,31 +33,29 @@ export default function CommunityCatsScreen() {
     useFocusEffect(
         useCallback(() => {
             let active = true;
-
-            setLoading(true);
-
-            Promise.all([
-                getCommunityCats(),
-                user ? getFavoriteIds(user.uid) : Promise.resolve([]),
-            ])
-                .then(([all, ids]) => {
-                    if (active) {
-                        setCats(all);
-                        setFavorites(ids);
-                        setError("");
-                    }
-                })
-                .catch(() => {
-                    if (active) {
-                        setError(
-                            "Could not load cats. Check your connection and permissions."
-                        );
-                    }
-                })
-                .finally(() => {
-                    if (active) setLoading(false);
-                });
-
+            {
+                setLoading(true);
+                Promise.all([
+                    getCommunityCats(),
+                    user ? getFavoriteIds(user.uid) : Promise.resolve([]),
+                ])
+                    .then(([all, ids]) => {
+                        if (active) {
+                            setCats(all);
+                            setFavorites(ids);
+                            setError("");
+                        }
+                    })
+                    .catch(() => {
+                        if (active)
+                            setError(
+                                "Could not load cats. Check your connection and permissions."
+                            );
+                    })
+                    .finally(() => {
+                        if (active) setLoading(false);
+                    });
+            }
             return () => {
                 active = false;
             };
@@ -67,13 +64,10 @@ export default function CommunityCatsScreen() {
 
     const toggle = async (cat) => {
         if (!user || busy || cat.ownerId === user.uid) return;
-
         setBusy(cat.id);
-
         try {
             const adding = !favorites.includes(cat.id);
             await setFavorite(user.uid, cat, adding);
-
             setFavorites((ids) =>
                 adding ? [...ids, cat.id] : ids.filter((id) => id !== cat.id)
             );
@@ -92,8 +86,7 @@ export default function CommunityCatsScreen() {
             cats.filter(
                 (cat) =>
                     (!favoritesOnly ||
-                        (favorites.includes(cat.id) &&
-                            cat.ownerId !== user?.uid)) &&
+                        (favorites.includes(cat.id) && cat.ownerId !== user?.uid)) &&
                     (habitat === "all" ||
                         (habitat === "indoor"
                             ? cat.isIndoor === true
@@ -104,96 +97,67 @@ export default function CommunityCatsScreen() {
     );
 
     return (
-        <Animated.View
-            style={{ flex: 1, backgroundColor: "#f7f6fb", opacity }}
-        >
+        <Animated.View style={styles.communityScreen}>
             <FlatList
                 data={visible}
                 keyExtractor={(cat) => cat.id}
-                contentContainerStyle={{
-                    padding: 16,
-                    gap: 12,
-                    flexGrow: 1,
-                }}
+                contentContainerStyle={styles.content}
                 ListHeaderComponent={
-                    <View style={{ gap: 12, marginBottom: 8 }}>
-                        <View style={{ flexDirection: "row", gap: 10 }}>
-                            {(user ? [false, true] : [false]).map(
-                                (isFavorite) => (
-                                    <Pressable
-                                        key={String(isFavorite)}
-                                        accessibilityRole="button"
-                                        accessibilityState={{
-                                            selected:
-                                                favoritesOnly === isFavorite,
-                                        }}
-                                        onPress={() => {
-                                            LayoutAnimation.configureNext(
-                                                LayoutAnimation.Presets
-                                                    .easeInEaseOut
-                                            );
-                                            setFavoritesOnly(isFavorite);
-                                        }}
-                                        style={{
-                                            backgroundColor:
-                                                favoritesOnly === isFavorite
-                                                    ? "#6d5ce7"
-                                                    : "#eae8f5",
-                                            borderRadius: 12,
-                                            padding: 12,
-                                        }}
+                    <View style={styles.communityHeader}>
+                        <View style={styles.communityFilters}>
+                            {(user ? [false, true] : [false]).map((isFavorite) => (
+                                <Pressable
+                                    key={String(isFavorite)}
+                                    accessibilityRole="button"
+                                    accessibilityState={{
+                                        selected: favoritesOnly === isFavorite,
+                                    }}
+                                    onPress={() => {
+                                        LayoutAnimation.configureNext(
+                                            LayoutAnimation.Presets.easeInEaseOut
+                                        );
+                                        setFavoritesOnly(isFavorite);
+                                    }}
+                                    style={[
+                                        styles.communityFilter,
+                                        favoritesOnly === isFavorite &&
+                                        styles.communityFilterSelected,
+                                    ]}
+                                >
+                                    <Text
+                                        style={[
+                                            styles.communityFilterText,
+                                            favoritesOnly === isFavorite &&
+                                            styles.communityFilterTextSelected,
+                                        ]}
                                     >
-                                        <Text
-                                            style={{
-                                                color:
-                                                    favoritesOnly === isFavorite
-                                                        ? "white"
-                                                        : "#514c68",
-                                                fontWeight: "600",
-                                            }}
-                                        >
-                                            {isFavorite
-                                                ? "My favorites"
-                                                : "All cats"}
-                                        </Text>
-                                    </Pressable>
-                                )
-                            )}
+                                        {isFavorite ? "My favorites" : "All cats"}
+                                    </Text>
+                                </Pressable>
+                            ))}
                         </View>
-
-                        <View style={{ flexDirection: "row", gap: 8 }}>
+                        <View style={styles.communityFilters}>
                             {["all", "indoor", "outdoor"].map((option) => (
                                 <Pressable
                                     key={option}
                                     accessibilityRole="button"
-                                    accessibilityState={{
-                                        selected: habitat === option,
-                                    }}
+                                    accessibilityState={{ selected: habitat === option }}
                                     onPress={() => {
                                         LayoutAnimation.configureNext(
-                                            LayoutAnimation.Presets
-                                                .easeInEaseOut
+                                            LayoutAnimation.Presets.easeInEaseOut
                                         );
                                         setHabitat(option);
                                     }}
-                                    style={{
-                                        backgroundColor:
-                                            habitat === option
-                                                ? "#6d5ce7"
-                                                : "#eae8f5",
-                                        borderRadius: 12,
-                                        paddingHorizontal: 14,
-                                        paddingVertical: 10,
-                                    }}
+                                    style={[
+                                        styles.communityFilter,
+                                        habitat === option && styles.communityFilterSelected,
+                                    ]}
                                 >
                                     <Text
-                                        style={{
-                                            color:
-                                                habitat === option
-                                                    ? "white"
-                                                    : "#514c68",
-                                            fontWeight: "600",
-                                        }}
+                                        style={[
+                                            styles.communityFilterText,
+                                            habitat === option && styles.communityFilterTextSelected,
+                                        ]}
                                     >
                                         {option === "all"
                                             ? "All"
@@ -204,24 +168,15 @@ export default function CommunityCatsScreen() {
                                 </Pressable>
                             ))}
                         </View>
-
                         <TextInput
                             accessibilityLabel="Search cats"
                             value={search}
                             onChangeText={setSearch}
                             placeholder="Search cats"
-                            style={{
-                                backgroundColor: "white",
-                                borderRadius: 12,
-                                padding: 12,
-                            }}
+                            style={styles.communitySearch}
                         />
-
                         {error ? (
-                            <Text
-                                accessibilityRole="alert"
-                                style={{ color: "#b42318" }}
-                            >
+                            <Text accessibilityRole="alert" style={styles.communityError}>
                                 {error}
                             </Text>
                         ) : null}
@@ -231,102 +186,45 @@ export default function CommunityCatsScreen() {
                     loading ? (
                         <ActivityIndicator />
                     ) : (
-                        <Text
-                            style={{
-                                textAlign: "center",
-                                color: "#767389",
-                                marginTop: 30,
-                            }}
-                        >
-                            {favoritesOnly
-                                ? "No favorite cats yet."
-                                : "No cats found."}
+                        <Text style={styles.communityMessage}>
+                            {favoritesOnly ? "No favorite cats yet." : "No cats found."}
                         </Text>
                     )
                 }
                 renderItem={({ item }) => (
-                    <View
-                        style={{
-                            backgroundColor: "white",
-                            borderRadius: 18,
-                            padding: 12,
-                            flexDirection: "row",
-                            alignItems: "center",
-                            gap: 14,
-                        }}
-                    >
+                    <View style={[styles.card, styles.communityCard]}>
                         <Pressable
                             accessibilityRole="button"
                             accessibilityLabel={`View ${item.name}`}
                             onPress={() =>
                                 navigation.navigate("CommunityCatDetails", {
                                     cat: item,
+                                    isFavorite: favorites.includes(item.id),
                                 })
                             }
-                            style={{
-                                flex: 1,
-                                flexDirection: "row",
-                                alignItems: "center",
-                                gap: 14,
-                            }}
+                            style={styles.communityCardLink}
                         >
                             {item.photoUrl ? (
                                 <Image
                                     source={{ uri: item.photoUrl }}
-                                    style={{
-                                        width: 92,
-                                        height: 92,
-                                        borderRadius: 13,
-                                        backgroundColor: "#eeecf8",
-                                    }}
+                                    style={styles.communityPhoto}
                                 />
                             ) : (
-                                <View
-                                    style={{
-                                        width: 92,
-                                        height: 92,
-                                        borderRadius: 13,
-                                        backgroundColor: "#eeecf8",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                    }}
-                                >
+                                <View style={[styles.communityPhoto, styles.placeholder]}>
                                     <Ionicons
                                         name="paw"
                                         size={32}
-                                        color="#a49acb"
+                                        color={colors.placeholderIcon}
                                     />
                                 </View>
                             )}
-
-                            <View style={{ flex: 1, gap: 4 }}>
-                                <Text
-                                    style={{
-                                        fontSize: 18,
-                                        fontWeight: "700",
-                                        color: "#252239",
-                                    }}
-                                >
-                                    {item.name}
-                                </Text>
-
-                                <Text style={{ color: "#767389" }}>
-                                    Born {item.birthDate}
-                                </Text>
-
-                                {item.description ? (
-                                    <Text>{item.description}</Text>
-                                ) : null}
-
-                                {item.origin ? (
-                                    <Text>Origin: {item.origin}</Text>
-                                ) : null}
-
-                                {item.location ? (
-                                    <Text>Location: {item.location}</Text>
-                                ) : null}
-
-                                <Text style={{ color: "#6d5ce7" }}>
+                            <View style={styles.communityInfo}>
+                                <Text style={styles.name}>{item.name}</Text>
+                                <Text style={styles.label}>Born {item.birthDate}</Text>
+                                {item.description ? <Text>{item.description}</Text> : null}
+                                {item.origin ? <Text>Origin: {item.origin}</Text> : null}
+                                {item.location ? <Text>Location: {item.location}</Text> : null}
+                                <Text style={styles.badge}>
                                     {item.ownerId === user?.uid
                                         ? "Your cat"
                                         : item.isIndoor
@@ -335,7 +233,6 @@ export default function CommunityCatsScreen() {
                                 </Text>
                             </View>
                         </Pressable>
-
                         {user && item.ownerId !== user.uid && (
                             <Pressable
                                 accessibilityRole="button"
@@ -347,13 +244,9 @@ export default function CommunityCatsScreen() {
                                 hitSlop={10}
                             >
                                 <Ionicons
-                                    name={
-                                        favorites.includes(item.id)
-                                            ? "heart"
-                                            : "heart-outline"
-                                    }
+                                    name={favorites.includes(item.id) ? "heart" : "heart-outline"}
                                     size={27}
-                                    color="#e35b83"
+                                    color={colors.favorite}
                                 />
                             </Pressable>
                         )}

@@ -17,9 +17,7 @@ export default function HomeNavigator() {
             <Stack.Screen
                 name="CatDetails"
                 component={CatDetailsScreen}
-                options={{
-                    title: "Details",
-                }}
+                options={{ title: "Details" }}
             />
         </Stack.Navigator>
     );

@@ -6,7 +6,16 @@ const Stack = createNativeStackNavigator();
 
 export default function CommunityNavigator() {
     return <Stack.Navigator>
-        <Stack.Screen name="CommunityList" component={CommunityCatsScreen} options={{ title: "Cats" }} />
-        <Stack.Screen name="CommunityCatDetails" component={CommunityCatDetailsScreen} options={{ title: "Cat Details" }} />
+        <Stack.Screen
+            name="CommunityList"
+            component={CommunityCatsScreen}
+            options={{ title: "Cats" }}
+        />
+
+        <Stack.Screen
+            name="CommunityCatDetails"
+            component={CommunityCatDetailsScreen}
+            options={{ title: "Cat Details" }}
+        />
     </Stack.Navigator>;
 }

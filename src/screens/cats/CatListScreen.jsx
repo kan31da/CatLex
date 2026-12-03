@@ -1,24 +1,11 @@
+import { colors } from "../../styles/theme";
 import { useNavigation } from "@react-navigation/native";
-import { ActivityIndicator, FlatList, Image, Text, TextInput, TouchableOpacity, View, Button, } from "react-native";
-import { useEffect, useMemo, useState, useCallback } from "react";
-
+import { ActivityIndicator, FlatList, Text, View, TouchableOpacity, Image, TextInput, Button, } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getBreeds, getFeaturedCat } from "../../api/catApi";
-
-function shuffle(array) { //TODO TODO TODO remove
-    let currentIndex = array.length;
-
-    while (currentIndex != 0) {
-
-        let randomIndex = Math.floor(Math.random() * currentIndex);
-        currentIndex--;
-
-        [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
-    }
-}
 
 export default function CatListScreen() {
     const navigation = useNavigation();
-
     const [cats, setCats] = useState([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -27,24 +14,28 @@ export default function CatListScreen() {
     const [featuredLoading, setFeaturedLoading] = useState(false);
     const [error, setError] = useState("");
 
-    const filteredCats = useMemo(() => cats.filter((cat) =>
-        cat.name
-            .toLowerCase()
-            .includes(search.toLowerCase())
-    ), [cats, search]);
+    const filteredCats = useMemo(
+        () =>
+            cats.filter((cat) =>
+                cat.name.toLowerCase().includes(search.toLowerCase())
+            ),
+        [cats, search]
+    );
 
     const loadFeatured = async () => {
         setFeaturedLoading(true);
-        try { setFeatured(await getFeaturedCat()); }
-        catch { setFeatured(null); }
-        finally { setFeaturedLoading(false); }
+        try {
+            setFeatured(await getFeaturedCat());
+        } catch {
+            setFeatured(null);
+        } finally {
+            setFeaturedLoading(false);
+        }
     };
 
-
-    const loadCats = useCallback(async (isActive) => {
+    const loadCats = useCallback(async (isActive = () => true) => {
         try {
             const data = await getBreeds();
-            shuffle(data);//TODO TODO TODO remove
             if (isActive()) {
                 setCats(data);
                 setError("");
@@ -60,18 +51,25 @@ export default function CatListScreen() {
     useEffect(() => {
         let active = true;
         void Promise.resolve().then(() => loadCats(() => active));
-        return () => { active = false; };
+        return () => {
+            active = false;
+        };
     }, [loadCats]);
 
     useEffect(() => {
         let active = true;
-        getFeaturedCat().then((image) => { if (active) setFeatured(image); }).catch(() => { });
-        return () => { active = false; };
+        getFeaturedCat()
+            .then((image) => {
+                if (active) setFeatured(image);
+            })
+            .catch(() => { });
+        return () => {
+            active = false;
+        };
     }, []);
 
     const refreshCats = async () => {
         setRefreshing(true);
-
         try {
             await loadCats();
         } finally {
@@ -104,24 +102,62 @@ export default function CatListScreen() {
             keyExtractor={(item) => item.id}
             ListHeaderComponent={
                 <View style={{ paddingBottom: 8 }}>
-                    <Text style={{ fontSize: 22, fontWeight: "700", margin: 12 }}>Discover cats</Text>
-                    {featured && <Image source={{ uri: featured.url }} style={{ height: 220, marginHorizontal: 12, borderRadius: 14, backgroundColor: "#eeecf8" }} />}
-                    <Button title={featuredLoading ? "Loading..." : featured ? "Show another cat" : "Load a cat photo"} disabled={featuredLoading} onPress={() => void loadFeatured()} />
-                    <Text style={{ fontSize: 20, fontWeight: "700", marginHorizontal: 12, marginTop: 16 }}>Explore breeds</Text>
+                    <Text style={{ fontSize: 22, fontWeight: "700", margin: 12 }}>
+                        Discover cats
+                    </Text>
+                    {featured && (
+                        <Image
+                            source={{ uri: featured.url }}
+                            style={{
+                                height: 220,
+                                marginHorizontal: 12,
+                                borderRadius: 14,
+                                backgroundColor: colors.placeholder,
+                            }}
+                        />
+                    )}
+                    <Button
+                        title={
+                            featuredLoading
+                                ? "Loading..."
+                                : featured
+                                    ? "Show another cat"
+                                    : "Load a cat photo"
+                        }
+                        disabled={featuredLoading}
+                        onPress={() => void loadFeatured()}
+                    />
+                    <Text
+                        style={{
+                            fontSize: 20,
+                            fontWeight: "700",
+                            marginHorizontal: 12,
+                            marginTop: 16,
+                        }}
+                    >
+                        Explore breeds
+                    </Text>
                     <TextInput
                         placeholder="Search breed..."
                         value={search}
                         onChangeText={setSearch}
                         style={{
                             borderWidth: 1,
-                            borderColor: "#ddd",
+                            borderColor: colors.border,
                             margin: 10,
                             padding: 10,
                             borderRadius: 8,
-                            backgroundColor: "#fff",
+                            backgroundColor: colors.surface,
                         }}
                     />
-                    {error ? <Text accessibilityRole="alert" style={{ color: "#b42318", marginHorizontal: 12 }}>{error}</Text> : null}
+                    {error ? (
+                        <Text
+                            accessibilityRole="alert"
+                            style={{ color: colors.danger, marginHorizontal: 12 }}
+                        >
+                            {error}
+                        </Text>
+                    ) : null}
                 </View>
             }
             renderItem={({ item }) => (
@@ -136,7 +172,7 @@ export default function CatListScreen() {
                         style={{
                             padding: 16,
                             borderBottomWidth: 1,
-                            borderBottomColor: "#ddd",
+                            borderBottomColor: colors.border,
                         }}
                     >
                         {item.image?.url && (
@@ -162,9 +198,7 @@ export default function CatListScreen() {
 
                         <Text>Origin: {item.origin}</Text>
 
-                        <Text numberOfLines={2}>
-                            {item.description}
-                        </Text>
+                        <Text numberOfLines={2}>{item.description}</Text>
                     </View>
                 </TouchableOpacity>
             )}
