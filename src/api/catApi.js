@@ -1,5 +1,6 @@
-const BASE_URL = "https://api.thecatapi.com/v1";
+import { loadCached } from "../utils/offlineCache";
 
+const BASE_URL = process.env.EXPO_PUBLIC_CAT_API_URL;
 const API_KEY = process.env.EXPO_PUBLIC_CAT_API_KEY;
 
 export async function getFeaturedCat() {
@@ -21,20 +22,22 @@ export async function getFeaturedCat() {
 }
 
 export async function getBreeds() {
-    const response = await fetch(
-        `${BASE_URL}/breeds`,
-        {
-            headers: {
-                "x-api-key": API_KEY ?? "",
-            },
-        }
-    );
-
-    if (!response.ok) {
-        throw new Error(
-            `Failed to fetch breeds: ${response.status}`
+    return loadCached("breeds-v1", async () => {
+        const response = await fetch(
+            `${BASE_URL}/breeds`,
+            {
+                headers: {
+                    "x-api-key": API_KEY ?? "",
+                },
+            }
         );
-    }
 
-    return response.json();
+        if (!response.ok) {
+            throw new Error(
+                `Failed to fetch breeds: ${response.status}`
+            );
+        }
+
+        return response.json();
+    });
 }
