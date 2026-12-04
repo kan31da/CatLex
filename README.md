@@ -3,8 +3,11 @@
 ## Functional Guide
 
 Guests can log in or register. After signing in, users can access the Home, My Cats, Community, and Profile tabs.
+
 Breed information is retrieved from an external API. Users can create, edit, delete, and favorite cat profiles. Forms validate account details and required cat information.
+
 The app can access photos and the device’s current location.
+
 A typical user flow is to log in, explore breeds or add a cat, then browse and favorite cats in the community. Lists display loading, error, and empty states.
 
 ## Screenshots by navigation
