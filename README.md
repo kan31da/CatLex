@@ -1,4 +1,8 @@
+# CatLex
 
+**APK:** TODO add links
+
+CatLex helps cat owners discover breeds, manage their cats, and browse or favorite cats shared by the community.
 
 ## Functional Guide
 
@@ -31,3 +35,14 @@ A typical user flow is to log in, explore breeds or add a cat, then browse and f
 | <img src="./screenshots/CommunityCatsScreen.jpg" width="180" alt="Community cats"> | <img src="./screenshots/CommunityCatDetailsScreen.jpg" width="180" alt="Community cat details"> | &nbsp; | <img src="./screenshots/ProfileScreen.jpg" width="180" alt="Profile screen"> |
 
 
+## Run locally
+
+```sh
+npm install
+```
+
+Copy `.env.example` to `.env`, add Firebase and cat API credentials, then run:
+
+```sh
+npx expo start
+```
