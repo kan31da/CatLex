@@ -16,15 +16,15 @@ export default function CatDetailsScreen() {
         </Text>
 
         <Text style={styles.value}>
-            🌍 Origin: {breed.origin}
+            Origin: {breed.origin}
         </Text>
 
         <Text style={styles.value}>
-            ⌛ Life Span: {breed.life_span} years
+            Life span: {breed.life_span} years
         </Text>
 
         {breed.weight?.metric && (<Text style={styles.value}>
-            ⚖️ Weight: {breed.weight.metric} kg
+            Weight: {breed.weight.metric} kg
         </Text>)}
 
         <Text style={{

@@ -16,7 +16,8 @@ export default function CommunityCatsScreen() {
     const [habitat, setHabitat] = useState("all");
     const [search, setSearch] = useState("");
     const [loading, setLoading] = useState(true);
-    const [busy, setBusy] = useState(null);
+    const [refreshing, setRefreshing] = useState(false);
+    const [busyCats, setBusyCats] = useState([]);
     const [error, setError] = useState("");
     const [opacity] = useState(() => new Animated.Value(0));
 
@@ -62,9 +63,26 @@ export default function CommunityCatsScreen() {
         }, [user])
     );
 
+    const refreshCats = useCallback(async () => {
+        setRefreshing(true);
+        try {
+            const [all, ids] = await Promise.all([
+                getCommunityCats(),
+                user ? getFavoriteIds(user.uid) : Promise.resolve([]),
+            ]);
+            setCats(all);
+            setFavorites(ids);
+            setError("");
+        } catch {
+            setError("Could not load cats. Check your connection and permissions.");
+        } finally {
+            setRefreshing(false);
+        }
+    }, [user]);
+
     const toggle = async (cat) => {
-        if (!user || busy || cat.ownerId === user.uid) return;
-        setBusy(cat.id);
+        if (!user || busyCats.includes(cat.id) || cat.ownerId === user.uid) return;
+        setBusyCats((ids) => [...ids, cat.id]);
         try {
             const adding = !favorites.includes(cat.id);
             await setFavorite(user.uid, cat, adding);
@@ -77,7 +95,7 @@ export default function CommunityCatsScreen() {
                 "Could not update favorites. Check your connection and permissions."
             );
         } finally {
-            setBusy(null);
+            setBusyCats((ids) => ids.filter((id) => id !== cat.id));
         }
     };
 
@@ -102,6 +120,8 @@ export default function CommunityCatsScreen() {
                 data={visible}
                 keyExtractor={(cat) => cat.id}
                 contentContainerStyle={styles.content}
+                refreshing={refreshing}
+                onRefresh={refreshCats}
                 ListHeaderComponent={
                     <View style={styles.communityHeader}>
                         <View style={styles.communityFilters}>
@@ -196,6 +216,7 @@ export default function CommunityCatsScreen() {
                         <Pressable
                             accessibilityRole="button"
                             accessibilityLabel={`View ${item.name}`}
+                            disabled={busyCats.includes(item.id)}
                             onPress={() =>
                                 navigation.navigate("CommunityCatDetails", {
                                     cat: item,
@@ -239,15 +260,19 @@ export default function CommunityCatsScreen() {
                                 accessibilityLabel={`${favorites.includes(item.id) ? "Remove" : "Add"
                                     } ${item.name} ${favorites.includes(item.id) ? "from" : "to"
                                     } favorites`}
-                                disabled={busy !== null}
+                                disabled={busyCats.includes(item.id)}
                                 onPress={() => void toggle(item)}
                                 hitSlop={10}
                             >
-                                <Ionicons
-                                    name={favorites.includes(item.id) ? "heart" : "heart-outline"}
-                                    size={27}
-                                    color={colors.favorite}
-                                />
+                                {busyCats.includes(item.id) ? (
+                                    <ActivityIndicator size="small" color={colors.favorite} />
+                                ) : (
+                                    <Ionicons
+                                        name={favorites.includes(item.id) ? "heart" : "heart-outline"}
+                                        size={27}
+                                        color={colors.favorite}
+                                    />
+                                )}
                             </Pressable>
                         )}
                     </View>

@@ -63,8 +63,13 @@ export default function EditCatScreen() {
     };
 
     const save = async () => {
-        if (!name.trim() || !birthDate.trim()) {
-            setError("Enter a name and birth date.");
+        const trimmedName = name.trim();
+        if (trimmedName.length < 3) {
+            setError("Name must be at least 3 characters.");
+            return;
+        }
+        if (!birthDate.trim()) {
+            setError("Enter a birth date.");
             return;
         }
         setBusy(true);
@@ -72,7 +77,7 @@ export default function EditCatScreen() {
         try {
             const updatedPhoto = newImage ? await uploadCatPhoto(newImage) : photoUrl;
             await editCat(catId, {
-                name: name.trim(),
+                name: trimmedName,
                 birthDate: birthDate.trim(),
                 isIndoor,
                 photoUrl: updatedPhoto,
@@ -161,7 +166,7 @@ export default function EditCatScreen() {
             <Button
                 title={busy ? "Saving..." : "Save changes"}
                 onPress={() => void save()}
-                disabled={busy || loading || (!!error && !name)}
+                disabled={busy || loading}
             />
             <Button
                 title="Delete cat"

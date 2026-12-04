@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, } from "react-native";
+import { usePreventRemove } from "@react-navigation/native";
 import { useAuth } from "../../contexts/AuthContext";
 import { setFavorite } from "../../services/myCatsService";
 import { catDetailsStyles } from "../../styles/catDetailsStyles";
@@ -12,6 +13,8 @@ export default function CommunityCatDetailsScreen({ route }) {
     const [favorite, setFavoriteState] = useState(route.params.isFavorite);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
+
+    usePreventRemove(busy, () => {});
 
     const toggleFavorite = async () => {
         if (!user || user.uid === cat.ownerId || busy) return;
