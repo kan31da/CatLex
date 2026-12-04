@@ -1,24 +1,32 @@
 
 
-## Screenshots
+## Screenshots by navigation
+
+### Auth
 
 | Login | Register |
 |---|---|
 | <img src="./screenshots/LoginScreen.jpg" width="220" alt="Login screen"> | <img src="./screenshots/RegisterScreen.jpg" width="220" alt="Register screen"> |
 
-| Breed list | Add cat |
-|---|---|
-| <img src="./screenshots/CatListScreen.jpg" width="220" alt="Cat breed list"> | <img src="./screenshots/AddCatScreen.jpg" width="220" alt="Add cat form"> |
+### Home / Breeds
 
-| My cats | Edit cat |
+| Breed list | Breed details |
 |---|---|
-| <img src="./screenshots/MyCatsScreen.jpg" width="220" alt="My cats list"> | <img src="./screenshots/EditCatScreen.jpg" width="220" alt="Edit cat form"> |
+| <img src="./screenshots/CatListScreen.jpg" width="220" alt="Breed list"> | <img src="./screenshots/CatDetailsScreen.jpg" width="220" alt="Breed details"> |
 
-| Cat details | Community |
-|---|---|
-| <img src="./screenshots/MyCatDetailsScreen.jpg" width="220" alt="My cat details"> | <img src="./screenshots/CommunityCatsScreen.jpg" width="220" alt="Community cats"> |
+### My Cats
 
-| Community cat details | Profile |
+| My cats | Add cat | Cat details | Edit cat |
+|---|---|---|---|
+| <img src="./screenshots/MyCatsScreen.jpg" width="150" alt="My cats"> | <img src="./screenshots/AddCatScreen.jpg" width="150" alt="Add cat"> | <img src="./screenshots/MyCatDetailsScreen.jpg" width="150" alt="My cat details"> | <img src="./screenshots/EditCatScreen.jpg" width="150" alt="Edit cat"> |
+
+### Community
+
+| Cats | Cat details |
 |---|---|
-| <img src="./screenshots/CommunityCatDetailsScreen.jpg" width="220" alt="Community cat details"> | <img src="./screenshots/ProfileScreen.jpg" width="220" alt="Profile screen"> |
+| <img src="./screenshots/CommunityCatsScreen.jpg" width="220" alt="Community cats"> | <img src="./screenshots/CommunityCatDetailsScreen.jpg" width="220" alt="Community cat details"> |
+
+### Profile
+
+<img src="./screenshots/ProfileScreen.jpg" width="220" alt="Profile screen">
 
