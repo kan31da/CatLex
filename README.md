@@ -16,11 +16,7 @@
 
 ### Community
 
-| Cats | Cat details |
-|---|---|
-| <img src="./screenshots/CommunityCatsScreen.jpg" width="180" alt="Community cats"> | <img src="./screenshots/CommunityCatDetailsScreen.jpg" width="180" alt="Community cat details"> |
-
-### Profile
-
-<img src="./screenshots/ProfileScreen.jpg" width="180" alt="Profile screen">
+| Cats | Cat details | | Profile |
+|---|---|---|---|
+| <img src="./screenshots/CommunityCatsScreen.jpg" width="180" alt="Community cats"> | <img src="./screenshots/CommunityCatDetailsScreen.jpg" width="180" alt="Community cat details"> | &nbsp; | <img src="./screenshots/ProfileScreen.jpg" width="180" alt="Profile screen"> |
 
