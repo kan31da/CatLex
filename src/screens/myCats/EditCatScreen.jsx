@@ -1,6 +1,6 @@
 import { colors, sharedStyles, spacing } from "../../styles/theme";
 import { useEffect, useState } from "react";
-import { Alert, Button, Image, ScrollView, Switch, Text, TextInput, View, } from "react-native";
+import { Alert, Button, Image, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, TextInput, View, } from "react-native";
 import { useRoute, useNavigation } from "@react-navigation/native";
 import * as ImagePicker from "expo-image-picker";
 import { getCat, photoErrorMessage, uploadCatPhoto, } from "../../services/myCatsService";
@@ -112,68 +112,74 @@ export default function EditCatScreen() {
         ]);
 
     return (
-        <ScrollView
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
+        <KeyboardAvoidingView
+            style={{ flex: 1 }}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
-            {newImage || photoUrl ? (
-                <Image
-                    source={{ uri: newImage?.uri || photoUrl }}
-                    style={{
-                        width: 180,
-                        height: 180,
-                        borderRadius: 20,
-                        alignSelf: "center",
-                    }}
-                />
-            ) : null}
-            <Button
-                title={photoUrl || newImage ? "Change photo" : "Add photo"}
-                onPress={pickImage}
-                disabled={loading || busy}
-            />
-            <TextInput
-                accessibilityLabel="Cat name"
-                value={name}
-                onChangeText={setName}
-                placeholder="Name"
-                style={sharedStyles.input}
-            />
-            <BirthDatePicker value={birthDate} onChange={setBirthDate} />
-            <CatExtraFields
-                description={description}
-                onDescriptionChange={setDescription}
-                origin={origin}
-                onOriginChange={setOrigin}
-                location={location}
-                onLocationChange={setLocation}
-            />
-            <View
-                style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                }}
+            <ScrollView
+                style={{ flex: 1 }}
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={{ padding: spacing.xl, gap: spacing.lg }}
             >
-                <Text>Indoor cat</Text>
-                <Switch value={isIndoor} onValueChange={setIsIndoor} />
-            </View>
-            {error ? (
-                <Text accessibilityRole="alert" style={sharedStyles.error}>
-                    {error}
-                </Text>
-            ) : null}
-            <Button
-                title={busy ? "Saving..." : "Save changes"}
-                onPress={() => void save()}
-                disabled={busy || loading}
-            />
-            <Button
-                title="Delete cat"
-                color={colors.danger}
-                onPress={remove}
-                disabled={busy || loading}
-            />
-        </ScrollView>
+                {newImage || photoUrl ? (
+                    <Image
+                        source={{ uri: newImage?.uri || photoUrl }}
+                        style={{
+                            width: 180,
+                            height: 180,
+                            borderRadius: 20,
+                            alignSelf: "center",
+                        }}
+                    />
+                ) : null}
+                <Button
+                    title={photoUrl || newImage ? "Change photo" : "Add photo"}
+                    onPress={pickImage}
+                    disabled={loading || busy}
+                />
+                <TextInput
+                    accessibilityLabel="Cat name"
+                    value={name}
+                    onChangeText={setName}
+                    placeholder="Name"
+                    style={sharedStyles.input}
+                />
+                <BirthDatePicker value={birthDate} onChange={setBirthDate} />
+                <CatExtraFields
+                    description={description}
+                    onDescriptionChange={setDescription}
+                    origin={origin}
+                    onOriginChange={setOrigin}
+                    location={location}
+                    onLocationChange={setLocation}
+                />
+                <View
+                    style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                    }}
+                >
+                    <Text>Indoor cat</Text>
+                    <Switch value={isIndoor} onValueChange={setIsIndoor} />
+                </View>
+                {error ? (
+                    <Text accessibilityRole="alert" style={sharedStyles.error}>
+                        {error}
+                    </Text>
+                ) : null}
+                <Button
+                    title={busy ? "Saving..." : "Save changes"}
+                    onPress={() => void save()}
+                    disabled={busy || loading}
+                />
+                <Button
+                    title="Delete cat"
+                    color={colors.danger}
+                    onPress={remove}
+                    disabled={busy || loading}
+                />
+            </ScrollView>
+        </KeyboardAvoidingView>
     );
 }
