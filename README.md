@@ -1,6 +1,6 @@
 # CatLex
 
-**APK:** TODO add links
+**APK downloads:** [GitHub Release v1.0.0](https://github.com/kan31da/CatLex/releases/tag/v1.0.0) | [Google Drive](https://drive.google.com/file/d/1IzPYYXWC8rFX2pDNdZ8CF0xGNgOCmPP3/view?usp=sharing)
 
 CatLex helps cat owners discover breeds, manage their cats, and browse or favorite cats shared by the community.
 
